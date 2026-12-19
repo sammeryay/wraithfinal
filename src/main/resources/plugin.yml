@@ -1,0 +1,17 @@
+name: WraithGem
+version: '1.0.0'
+main: dev.wraithgem.WraithGemPlugin
+api-version: '1.21'
+description: The Wraith Gem - a soulbound gem with five powers, four passives, a trust list and an in-game config menu.
+commands:
+  wraith:
+    description: WraithGem command (/wraith trust works for everyone, the rest is admin only)
+    usage: /<command> <trust|untrust|trusted|give|take|config|soulbound|status|cooldown|reload>
+    aliases: [wg]
+permissions:
+  wraithgem.admin:
+    description: Use the admin side of /wraith
+    default: op
+  wraithgem.trust:
+    description: Use /wraith trust, untrust and trusted
+    default: true

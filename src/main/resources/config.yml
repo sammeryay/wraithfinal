@@ -1,0 +1,167 @@
+# WraithGem configuration.
+# All text uses MiniMessage: https://docs.advntr.dev/minimessage/format.html
+# Everything about health and damage is in HEARTS. 1 heart = 2 health points, the normal bar is 10 hearts.
+# You can change almost all of this in game with /wraith config (admins only).
+
+# Only these player names may use /wraith give, take and config (the console always can).
+# Leave it as [] to allow anyone with the wraithgem.admin permission.
+give-restricted-to: []
+
+default-hearts: 10          # what max health goes back to if someone loses the gem
+
+messages:
+  no-permission: "<red>You don't have permission to do that."
+  gem-soulbound: "<gray>The Wraith Gem is soulbound to you."
+
+items:
+  wraith_gem:
+    name: "<!italic><#FFFFFF><bold>Wraith</bold></#FFFFFF> <gradient:#FFFFFF:#8C8C8C>Gem</gradient>"
+    tagline: "Unchained"
+    material: ECHO_SHARD
+    item-model: "wraithgem:wraith_gem"
+    tooltip-style: ""
+    tooltip-padding-spaces: 36   # keeps the tooltip wide enough for the longest line
+
+wraith-gem:
+  soulbound: true               # can't be dropped, stored in chests or lost on death
+  double-click-ms: 400          # how fast a double click has to be
+  ignore-armor: true            # ability damage ignores armor
+  affect-mobs: false            # abilities also hit mobs (trusted players are always safe)
+  show-hints: true              # small grey "Hit a player" style hints in the tooltip
+
+  hud:
+    enabled: true               # the Ready! / Active / time line above the hotbar
+    update-ticks: 4
+
+  # Each slot has ONE cooldown, shared by both of its variations.
+  cooldowns:
+    left: 45                    # Penance and Halo Rush
+    middle: 90                  # Reckoning
+    right: 80                   # Heaven's Dive and Sanctified Hearth
+
+  abilities:
+    # ---- LEFT, hit a player with the gem in your main hand -------------------------------
+    penance:
+      name: "Penance"
+      color: "#EDEDED"
+      particles: true
+      freeze-seconds: 3           # how long the target is held in place
+      damage-hearts-per-hit: 1.0  # 5 hits = 5 hearts, dealt right before the fling
+      blocks-per-hit: 3.0         # 5 hits = 15 blocks away
+      max-hits: 8                 # hits beyond this don't count
+      first-hit-counts: true      # the hit that starts the freeze counts as hit 1
+      fling-base-lift: 0.45       # how high they are thrown (a bit more for longer flings)
+      fling-lift-per-block: 0.03
+      fling-max-lift: 1.1
+
+    # ---- LEFT, double click the air with the gem in your main hand -----------------------
+    halo-rush:
+      name: "Halo Rush"
+      color: "#D4D4D4"
+      particles: true
+      duration-seconds: 5         # how long you can fly
+      speed: 0.9                  # blocks per tick (0.9 = 18 blocks a second)
+      damage-hearts: 3
+      shield-durability: 25       # durability a shield loses when it blocks the rush
+
+    # ---- MIDDLE, double right click with the gem in your offhand -------------------------
+    reckoning:
+      name: "Reckoning"
+      color: "#BDBDBD"
+      particles: true
+      radius: 12                  # pull radius and explosion radius
+      duration-seconds: 5         # how long it pulls before it explodes on its own
+      pull-speed: 0.45
+      damage-hearts: 4            # full damage for anyone pulled all the way in
+      min-damage-percent: 25      # damage at the very edge of the radius
+      contact-distance: 2.0       # "pulled all the way in" = this close to you
+      lock-seconds: 5             # ender pearls and wind charges are on cooldown for this long
+
+    # ---- RIGHT, right click the air with the gem in your main hand -----------------------
+    heavens-dive:
+      name: "Heaven's Dive"
+      color: "#FFFFFF"
+      particles: true
+      duration-seconds: 5
+      speed: 0.9
+      damage-hearts: 3
+      shield-durability: 25
+      max-hits: 3                 # dives in a row: every hit launches you back up into the next dive
+      launch-lift: 1.1            # how hard you are thrown UP when you start (the dive begins after the rise)
+      launch-delay-seconds: 0.6   # how long you rise before the first dive starts by itself
+      relaunch-lift: 0.9          # how hard you are thrown back up after a hit (0.9 is about 4-5 blocks)
+      relaunch-delay-seconds: 0.5 # how long you rise before the next dive starts by itself
+      ground-stop-seconds: 1.5    # touching the ground this long ends the dive (0 = never)
+      trail-color: "#FFFFFF"      # the particle trail behind you
+      # A bigger hitbox around every player, for Heaven's Dive only (blocks added on every side).
+      # Normal fighting and every other power use the normal hitbox.
+      hitbox-expand: 1.5
+      # damage-hearts above is the base. On top of that every block you are above the ground when you
+      # hit adds this many hearts, and a single hit can never do more than the cap (0 = no cap).
+      height-bonus-hearts-per-block: 0.25
+      damage-cap-hearts: 10
+      # The sound when you are thrown up. Any sound id works, like "minecraft:entity.breeze.jump"
+      # or "minecraft:entity.wind_charge.wind_burst", "" = no sound.
+      launch-sound: "minecraft:entity.wind_charge.wind_burst"
+      launch-sound-volume: 1.2
+      launch-sound-pitch: 1.0
+
+    # ---- RIGHT, right click the top of a block with the gem in your main hand ------------
+    hearth:
+      name: "Sanctified Hearth"
+      color: "#A6A6A6"
+      particles: true
+      duration-seconds: 20        # how long the campfire stays
+      radius: 5
+      heal-hearts-per-second: 1.5 # you and your trusted players, health
+      mend-per-second: 4          # you and your trusted players, armor durability
+      fire-damage-hearts-per-second: 1.0   # everyone else standing inside
+      break-seconds-axe: 2.0      # how long the campfire takes to break with an axe
+      break-seconds-other: 6.0    # ...with anything else
+      convert-ground: true        # turn the ground into magma, netherrack and basalt
+      revert-blocks: true         # put the ground back when the campfire is gone
+      ground-blocks: [NETHERRACK, NETHERRACK, MAGMA_BLOCK, BASALT]   # random pick, repeat a block to make it likelier
+
+  particles:
+    density: 1.0
+    size: 1.0
+    primary-color: "#FFFFFF"
+    secondary-color: "#9A9A9A"
+
+  passives:
+    double-crit:
+      enabled: true
+      chance-percent: 25          # chance on each hit
+      multiplier: 2.0             # a double crit does this times the normal damage
+      require-full-charge: true   # only fully charged swings can double crit
+    fall-immunity:
+      enabled: true
+    hearts:
+      enabled: true
+      hearts: 15                  # 15 hearts = 30 health points, kept for as long as you own the gem
+    hero-of-the-village:
+      enabled: true
+      level: 1
+    weaving:                      # Infinite Weaving: an endless Weaving effect (cobwebs spread where you die)
+      enabled: true
+    # false = hearts, Hero of the Village and Weaving work with the gem anywhere in your inventory.
+    # true  = only while it is in your hotbar or offhand.
+    permanent-needs-hotbar: false
+
+  # Icons are font glyphs from the resource pack (assets/wraithgem/font/icons.json).
+  # Leave one as "" to show nothing there.
+  icons:
+    hud-left: "<font:wraithgem:icons>\uE000</font>"
+    hud-middle: "<font:wraithgem:icons>\uE001</font>"
+    hud-right: "<font:wraithgem:icons>\uE002</font>"
+    chat-prefix: "<font:wraithgem:icons>\uE001</font>"
+    # Headings in the tooltip
+    passives: ""
+    ability: ""
+    powers: ""
+    # Icon in front of each power in the tooltip (by default the same icon as its slot)
+    line-penance: "<font:wraithgem:icons>\uE000</font>"
+    line-halo-rush: "<font:wraithgem:icons>\uE000</font>"
+    line-reckoning: "<font:wraithgem:icons>\uE001</font>"
+    line-heavens-dive: "<font:wraithgem:icons>\uE002</font>"
+    line-hearth: "<font:wraithgem:icons>\uE002</font>"
