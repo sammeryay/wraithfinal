@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build plugin
+        run: mvn -B -ntp package
+
+      - name: Zip resource pack
+        run: |
+          cd resourcepack
+          zip -r ../WraithGem-ResourcePack.zip .
+          cd ..
+          sha1sum WraithGem-ResourcePack.zip
+
+      - name: Upload plugin jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: WraithGem-plugin
+          path: target/WraithGem-*.jar
+
+      - name: Upload resource pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: WraithGem-ResourcePack
+          path: WraithGem-ResourcePack.zip
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            target/WraithGem-*.jar
+            WraithGem-ResourcePack.zip
